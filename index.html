@@ -98,6 +98,33 @@
           </p>
         </div>
 
+        <!-- Black-Box Architecture Flow Diagram -->
+        <div class="flow-diagram" role="img" aria-label="System flow diagram: Intake to Rules and AI to Final Constraint Resolver to Neutral Email">
+          <div class="flow-box">
+            <span class="flow-step mono">01 // INTAKE</span>
+            <strong class="flow-title">Structured Capture</strong>
+            <span class="flow-meta mono">Email · User Signal · Notes (Raw)</span>
+          </div>
+          <div class="flow-arrow mono" aria-hidden="true">→</div>
+          <div class="flow-box">
+            <span class="flow-step mono">02 // CLASSIFICATION</span>
+            <strong class="flow-title">Rules + AI Layer</strong>
+            <span class="flow-meta mono">Deterministic JS + AI Confidence</span>
+          </div>
+          <div class="flow-arrow mono" aria-hidden="true">→</div>
+          <div class="flow-box flow-box-accent">
+            <span class="flow-step mono">03 // RESOLVER</span>
+            <strong class="flow-title">Final Constraint Resolver</strong>
+            <span class="flow-meta mono">Conditional AI Override Authority</span>
+          </div>
+          <div class="flow-arrow mono" aria-hidden="true">→</div>
+          <div class="flow-box">
+            <span class="flow-step mono">04 // DELIVERY</span>
+            <strong class="flow-title">Neutral Email</strong>
+            <span class="flow-meta mono">5 Sentences · Zero Fluff · Gmail</span>
+          </div>
+        </div>
+
         <div class="preset-bar" role="group" aria-label="Diagnostic presets">
           <button type="button" class="preset-btn active" data-preset="conflict">
             Conflicting Signal (Default)
