@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvestYourLuckyPenny — AutomateYourFlow | Constraint-Aware Systems</title>
+  <meta name="description" content="AI-assisted business infrastructure and controlled automation systems. Architecture before aesthetics. Diagnosis before execution." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-mark">IYL // AYF</span>
+        <span class="brand-sep">/</span>
+        <span class="brand-name">InvestYourLuckyPenny · AutomateYourFlow</span>
+      </div>
+      <nav class="topbar-nav" aria-label="Primary">
+        <a href="#thesis">Thesis</a>
+        <a href="#demo">Live Demo</a>
+        <a href="#scope">€650 Pilot</a>
+        <a href="#intake">Intake</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- BLOCK 1: HEADER & CONSULTANT PROFILE -->
+    <section class="hero" id="profile">
+      <div class="container">
+        <div class="eyebrow mono">SYSTEMS ARCHITECTURE · CONTROLLED AUTOMATION</div>
+        <h1>Architecture before aesthetics.<br />Diagnosis before execution.</h1>
+        <p class="hero-lead">
+          Practical AI-assisted business infrastructure for solo operators, consultants, and small service businesses.
+          Deterministic rules, structured AI interpretation, and controlled execution—built as repeatable system installations, not open-ended consulting.
+        </p>
+
+        <div class="trust-strip" aria-label="Engineering background and platform identity">
+          <div class="trust-item">
+            <span class="trust-label mono">BACKEND ENGINEERING</span>
+            <span class="trust-value">Java Spring Boot · Production Systems</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label mono">ENTERPRISE DELIVERY</span>
+            <span class="trust-value">Nordea · SGU · Telia</span>
+          </div>
+          <div class="trust-item">
+            <span class="trust-label mono">BRAND &amp; SERVICE</span>
+            <span class="trust-value">@invest.your.lucky.penny · AutomateYourFlow</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 2: PROBLEM THESIS -->
+    <section class="section" id="thesis">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-num mono">01 // PROBLEM THESIS</span>
+          <h2>Most inbound leads are treated the same. They are not.</h2>
+          <p class="section-sub">
+            In practice, almost every inbound enquiry is blocked by one of three operational constraints.
+            Responding without identifying the actual constraint first causes misallocated effort and wasted conversations.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-tag mono">CONSTRAINT 01</div>
+            <h3>Time Constraint</h3>
+            <p>Insufficient available time, excessive manual intervention, decision overhead, and difficulty maintaining operational continuity.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag mono">CONSTRAINT 02</div>
+            <h3>Capital Constraint</h3>
+            <p>Limited financial resources, lack of investment budget, financial exposure, and a need to validate before committing capital.</p>
+          </article>
+          <article class="card">
+            <div class="card-tag mono">CONSTRAINT 03</div>
+            <h3>Focus Fragmentation</h3>
+            <p>Too many simultaneous projects, competing priorities, lack of execution sequence, and difficulty isolating the primary objective.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 3: INTERACTIVE LIVE DEMO + DIAGNOSTIC TRACE -->
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-num mono">02 // CONSTRAINT-AWARE INTAKE DEMO</span>
+          <h2>Live Diagnostic &amp; Resolver Trace</h2>
+          <p class="section-sub">
+            The written description (<code>Notes (Raw)</code>) is the primary diagnostic source. The user's selected blocker is treated as a secondary signal—not the final authority.
+          </p>
+        </div>
+
+        <div class="preset-bar" role="group" aria-label="Diagnostic presets">
+          <button type="button" class="preset-btn active" data-preset="conflict">
+            Conflicting Signal (Default)
+          </button>
+          <button type="button" class="preset-btn" data-preset="time">
+            Time Constraint
+          </button>
+          <button type="button" class="preset-btn" data-preset="capital">
+            Capital Constraint
+          </button>
+          <button type="button" class="preset-btn" data-preset="focus">
+            Focus Fragmentation
+          </button>
+        </div>
+
+        <div class="demo-grid">
+          <!-- Input Panel -->
+          <div class="panel">
+            <div class="panel-title mono">INTAKE INPUT</div>
+            <div class="field">
+              <label for="demo-user-signal" class="field-label mono">Constraint (User Selected)</label>
+              <select id="demo-user-signal" class="input">
+                <option value="Time Constraint">Time Constraint</option>
+                <option value="Capital Constraint">Capital Constraint</option>
+                <option value="Focus Fragmentation">Focus Fragmentation</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="demo-raw-notes" class="field-label mono">Notes (Raw) — Primary Diagnostic Text</label>
+              <textarea id="demo-raw-notes" class="input textarea" rows="6"></textarea>
+            </div>
+            <div class="demo-actions">
+              <button type="button" id="run-diagnostic-btn" class="btn btn-primary">Run Diagnostic</button>
+              <span class="demo-hint mono">Client-side reference simulation · n8n webhook ready</span>
+            </div>
+          </div>
+
+          <!-- Trace Panel -->
+          <div class="panel">
+            <div class="panel-title mono">DIAGNOSTIC TRACE</div>
+            <ol class="trace-list">
+              <li class="trace-item">
+                <span class="trace-step mono">01. USER SIGNAL</span>
+                <span class="trace-val" id="trace-user">—</span>
+              </li>
+              <li class="trace-item">
+                <span class="trace-step mono">02. RULE ENGINE (JS)</span>
+                <span class="trace-val" id="trace-rule">—</span>
+                <span class="trace-meta mono" id="trace-rule-meta"></span>
+              </li>
+              <li class="trace-item">
+                <span class="trace-step mono">03. AI ANALYSIS</span>
+                <span class="trace-val" id="trace-ai">—</span>
+                <span class="trace-meta mono" id="trace-ai-meta"></span>
+              </li>
+              <li class="trace-item trace-final">
+                <span class="trace-step mono">04. FINAL CONSTRAINT RESOLVER</span>
+                <span class="trace-val" id="trace-final">—</span>
+                <span class="trace-meta mono" id="trace-final-meta"></span>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Email Output Panel -->
+        <div class="panel email-panel">
+          <div class="email-header">
+            <span class="panel-title mono">GENERATED DIAGNOSTIC EMAIL (MAX 5 SENTENCES · NEUTRAL · ZERO FLUFF)</span>
+            <span class="badge mono" id="email-constraint-badge">Capital Constraint</span>
+          </div>
+          <pre class="email-body" id="demo-email-output"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 4: €650 PILOT SCOPE, HONEST LIMITS & PRIVACY -->
+    <section class="section" id="scope">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-num mono">03 // INSTALLATION PACKAGE</span>
+          <h2>€650 Pilot Installation · 2–3 Day Delivery</h2>
+          <p class="section-sub">
+            Fixed-scope v1 installation of the Constraint-Aware Intake &amp; Response System. Preliminary pilot pricing within the €500–€800 installation model.
+          </p>
+        </div>
+
+        <div class="scope-grid">
+          <div class="panel">
+            <div class="panel-title mono">INCLUDED IN V1 INSTALLATION</div>
+            <ul class="scope-list">
+              <li>Customized Google Form intake (Email, User Signal, Raw Notes)</li>
+              <li>Airtable backend state store &amp; field mapping</li>
+              <li>Deterministic JavaScript classification engine</li>
+              <li>AI analysis layer &amp; Final Constraint Resolver (conditional AI override)</li>
+              <li>5-sentence neutral diagnostic email generation</li>
+              <li>Gmail delivery configuration (no debug leakage)</li>
+              <li>Processing safeguards &amp; status control</li>
+              <li>3 validation tests (Time, Capital, Focus + conflicting signal)</li>
+              <li>Short Loom walkthrough &amp; operational handover</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title mono">EXPLICITLY EXCLUDED (FUTURE EXTENSIONS)</div>
+            <ul class="scope-list scope-excluded">
+              <li>Advanced reporting dashboards</li>
+              <li>Custom analytics pipelines</li>
+              <li>Full CRM integration</li>
+              <li>Ongoing optimization retainers</li>
+              <li>Additional diagnostic categories beyond the 3 v1 constraints</li>
+            </ul>
+
+            <div class="limits-box">
+              <div class="mono limits-title">HONEST V1 LIMITS</div>
+              <p>
+                This is a focused v1 diagnostic system covering three defined constraints: Time, Capital, and Focus Fragmentation.
+                Client-specific edge cases, account permissions, and operational safeguards are verified during the 2–3 day installation.
+              </p>
+              <div class="mono limits-title" style="margin-top: 1rem;">PRIVACY NOTE</div>
+              <p>
+                The interactive demo above runs locally in your browser with zero data stored.
+                Live intake submissions are used solely to diagnose your primary constraint and deliver your diagnostic response via <code>automateyourflow@gmail.com</code>.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BLOCK 5: LIVE INTAKE FORM -->
+    <section class="section" id="intake">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-num mono">04 // LIVE INTAKE</span>
+          <h2>Submit Your Current Bottleneck</h2>
+          <p class="section-sub">
+            Describe your current operational situation. You will receive a concise diagnostic response—not a sales pitch.
+          </p>
+        </div>
+
+        <form id="intake-form" class="panel intake-form">
+          <div class="form-row">
+            <div class="field">
+              <label for="intake-email" class="field-label mono">Email</label>
+              <input id="intake-email" type="email" class="input" required placeholder="you@company.com" />
+            </div>
+            <div class="field">
+              <label for="intake-blocker" class="field-label mono">Primary Blocker (Your Assessment)</label>
+              <select id="intake-blocker" class="input" required>
+                <option value="Time Constraint">Time Constraint</option>
+                <option value="Capital Constraint">Capital Constraint</option>
+                <option value="Focus Fragmentation">Focus Fragmentation</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="intake-notes" class="field-label mono">Notes (Raw) — Describe Your Current Situation</label>
+            <textarea id="intake-notes" class="input textarea" rows="5" required placeholder="Describe what is currently slowing execution, what you have tried, and any budget, time, or priority constraints."></textarea>
+          </div>
+          <div class="form-footer">
+            <button type="submit" class="btn btn-primary">Submit Intake</button>
+            <span id="intake-status" class="mono intake-status" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner mono">
+      <span>InvestYourLuckyPenny · @invest.your.lucky.penny</span>
+      <span>AutomateYourFlow · automateyourflow@gmail.com</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
