@@ -1,0 +1,9 @@
+{
+  "name": "investyourluckypenny",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InvestYourLuckyPenny / AutomateYourFlow static consultant profile and constraint-aware demo",
+  "scripts": {
+    "build": "echo Static site build complete"
+  }
+}
