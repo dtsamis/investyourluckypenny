@@ -98,35 +98,83 @@
           </p>
         </div>
 
-        <!-- Black-Box Architecture Flow Diagram -->
-        <div class="flow-diagram" role="img" aria-label="System flow diagram: Intake to Rules and AI to Final Constraint Resolver to Neutral Email">
-          <div class="flow-box">
-            <span class="flow-step mono">01 // INTAKE</span>
-            <strong class="flow-title">Structured Capture</strong>
-            <p class="flow-desc">Collects email, self-selected blocker, and raw written context, then logs the record state.</p>
-            <span class="flow-meta mono">Email · User Signal · Notes (Raw)</span>
+        <!-- Black-Box Architecture Flow Diagram (SVG Schematic) -->
+        <div class="diagram-wrap" role="img" aria-label="Black-box system architecture diagram showing Intake branching into Deterministic Rules, AI Analysis, and Secondary User Signal, converging into the Final Constraint Resolver, then outputting to Neutral Email Delivery and Airtable State Store.">
+          <div class="diagram-bar mono">
+            <span>ARCHITECTURE SCHEMATIC // V1 HYBRID PIPELINE</span>
+            <span>DETERMINISTIC + CONTROLLED AI</span>
           </div>
-          <div class="flow-arrow mono" aria-hidden="true">→</div>
-          <div class="flow-box">
-            <span class="flow-step mono">02 // CLASSIFICATION</span>
-            <strong class="flow-title">Rules + AI Layer</strong>
-            <p class="flow-desc">Runs deterministic JS keyword rules alongside independent AI analysis with confidence scoring.</p>
-            <span class="flow-meta mono">Deterministic JS + AI Confidence</span>
-          </div>
-          <div class="flow-arrow mono" aria-hidden="true">→</div>
-          <div class="flow-box flow-box-accent">
-            <span class="flow-step mono">03 // RESOLVER</span>
-            <strong class="flow-title">Final Constraint Resolver</strong>
-            <p class="flow-desc">Reconciles user, rule, and AI signals—applying conditional AI override when raw notes conflict.</p>
-            <span class="flow-meta mono">Conditional AI Override Authority</span>
-          </div>
-          <div class="flow-arrow mono" aria-hidden="true">→</div>
-          <div class="flow-box">
-            <span class="flow-step mono">04 // DELIVERY</span>
-            <strong class="flow-title">Neutral Email</strong>
-            <p class="flow-desc">Generates a 5-sentence diagnostic response (zero fluff or debug text) and sends via Gmail.</p>
-            <span class="flow-meta mono">5 Sentences · Zero Fluff · Gmail</span>
-          </div>
+          <svg class="flow-svg" viewBox="0 0 960 290" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#6b7280" />
+              </marker>
+              <marker id="arrow-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+              </marker>
+            </defs>
+
+            <!-- Connectors: Intake -> Rules / AI / User Signal -->
+            <path d="M 185 145 L 225 145 L 225 58 L 265 58" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M 185 145 L 265 145" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M 185 145 L 225 145 L 225 232 L 265 232" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+
+            <!-- Connectors: Rules / AI / User Signal -> Resolver -->
+            <path d="M 465 58 L 505 58 L 505 145 L 545 145" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M 465 145 L 545 145" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" />
+            <path d="M 465 232 L 505 232 L 505 145 L 545 145" fill="none" stroke="#4b5563" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+
+            <!-- Connectors: Resolver -> Email / Airtable -->
+            <path d="M 735 145 L 765 145 L 765 88 L 790 88" fill="none" stroke="#10b981" stroke-width="1.5" marker-end="url(#arrow-ok)" />
+            <path d="M 735 145 L 765 145 L 765 202 L 790 202" fill="none" stroke="#4b5563" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <!-- Box 01: Intake -->
+            <rect x="20" y="95" width="165" height="100" fill="#07090b" stroke="#2d3644" stroke-width="1.5" />
+            <text x="34" y="118" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">01 // INTAKE</text>
+            <text x="34" y="140" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="13" font-weight="600">Google Form</text>
+            <text x="34" y="160" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Captures email,</text>
+            <text x="34" y="175" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Notes (Raw) &amp; signal</text>
+
+            <!-- Box 02A: Deterministic Rules -->
+            <rect x="268" y="20" width="197" height="76" fill="#07090b" stroke="#2d3644" stroke-width="1.5" />
+            <text x="282" y="42" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">02A // RULE ENGINE</text>
+            <text x="282" y="62" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="13" font-weight="600">Deterministic JS</text>
+            <text x="282" y="80" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Explicit keyword scoring</text>
+
+            <!-- Box 02B: AI Analysis -->
+            <rect x="268" y="107" width="197" height="76" fill="#07090b" stroke="#2d3644" stroke-width="1.5" />
+            <text x="282" y="129" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">02B // AI ANALYSIS</text>
+            <text x="282" y="149" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="13" font-weight="600">Context + Confidence</text>
+            <text x="282" y="167" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Reads Notes (Raw) intent</text>
+
+            <!-- Box 02C: User Signal -->
+            <rect x="268" y="194" width="197" height="76" fill="#07090b" stroke="#232a35" stroke-width="1.5" stroke-dasharray="4 4" />
+            <text x="282" y="216" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">02C // USER SIGNAL</text>
+            <text x="282" y="236" fill="#d1d5db" font-family="Inter, sans-serif" font-size="13" font-weight="600">Self-Selected Blocker</text>
+            <text x="282" y="254" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Non-authoritative input</text>
+
+            <!-- Box 03: Final Constraint Resolver -->
+            <rect x="548" y="90" width="187" height="110" fill="#07090b" stroke="#10b981" stroke-width="1.75" />
+            <text x="562" y="114" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="10">03 // AUTHORITY</text>
+            <text x="562" y="136" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="13" font-weight="600">Constraint Resolver</text>
+            <text x="562" y="156" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Reconciles signals;</text>
+            <text x="562" y="172" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">conditional AI override</text>
+            <text x="562" y="188" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="10">Final Constraint</text>
+
+            <!-- Box 04A: Email Delivery -->
+            <rect x="793" y="43" width="148" height="90" fill="#07090b" stroke="#10b981" stroke-width="1.5" />
+            <text x="806" y="65" fill="#10b981" font-family="JetBrains Mono, monospace" font-size="10">04A // DELIVERY</text>
+            <text x="806" y="85" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="13" font-weight="600">Neutral Email</text>
+            <text x="806" y="104" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">5 sentences, no fluff</text>
+            <text x="806" y="120" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">→ Gmail</text>
+
+            <!-- Box 04B: State Store -->
+            <rect x="793" y="157" width="148" height="90" fill="#07090b" stroke="#2d3644" stroke-width="1.5" />
+            <text x="806" y="179" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">04B // STATE</text>
+            <text x="806" y="199" fill="#f3f4f6" font-family="Inter, sans-serif" font-size="13" font-weight="600">Airtable Log</text>
+            <text x="806" y="218" fill="#9ca3af" font-family="Inter, sans-serif" font-size="11">Stores classification</text>
+            <text x="806" y="234" fill="#9ca3af" font-family="JetBrains Mono, monospace" font-size="10">&amp; status</text>
+          </svg>
         </div>
 
         <div class="preset-bar" role="group" aria-label="Diagnostic presets">
