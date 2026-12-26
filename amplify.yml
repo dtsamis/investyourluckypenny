@@ -1,14 +1,15 @@
 version: 1
 frontend:
   phases:
+    preBuild:
+      commands:
+        - npm ci
     build:
       commands:
-        - echo "Static site build - no compilation required"
+        - npm run build
   artifacts:
-    baseDirectory: .
+    baseDirectory: dist
     files:
-      - index.html
-      - styles.css
-      - app.js
+      - '**/*'
   cache:
     paths: []
