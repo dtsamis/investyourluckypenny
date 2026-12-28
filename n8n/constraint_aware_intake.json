@@ -93,7 +93,7 @@
         "messages": {
           "values": [
             {
-              "content": "You are analyzing user input for a system.\n\nTask:\n- Identify the most likely constraint.\n- Assess confidence.\n\nConstraints:\n- Time Constraint\n- Capital Constraint\n- Focus Fragmentation\n\nRules:\n- Choose ONE constraint.\n- If the text is ambiguous, choose the closest and mark confidence Low.\n- Do NOT infer missing information.\n- Do NOT explain reasoning.\n\nOutput format (exact):\nConstraint: <one category>\nConfidence: <High|Medium|Low>\n\nInput:\n\n{{ $json.notes_raw }}"
+              "content": "=You are analyzing user input for a system.\n\nTask:\n- Identify the most likely constraint.\n- Assess confidence.\n\nConstraints:\n- Time Constraint\n- Capital Constraint\n- Focus Fragmentation\n\nRules:\n- Choose ONE constraint.\n- If the text is ambiguous, choose the closest and mark confidence Low.\n- Do NOT infer missing information.\n- Do NOT explain reasoning.\n\nOutput format (exact):\nConstraint: <one category>\nConfidence: <High|Medium|Low>\n\nInput:\n\n{{ $json.notes_raw }}"
             }
           ]
         },
@@ -109,7 +109,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Exact Zapier Step 7: Final Constraint Resolver\nconst prev = $('5. Deterministic Rule Engine').first().json;\nconst raw = String($input.first().json.message?.content || $input.first().json.text || '');\n\nconst cMatch = raw.match(/Constraint:\\s*(.+)/i);\nconst confMatch = raw.match(/Confidence:\\s*(High|Medium|Low)/i);\n\nconst aiConstraint = cMatch ? cMatch[1].trim() : '';\nconst aiConfidence = confMatch ? confMatch[1].trim() : 'Low';\n\n// Default to deterministic rule\nlet finalConstraint = prev.rule_constraint;\n\n// Allow AI override ONLY if confidence is High\nif (\n  aiConfidence === \"High\" &&\n  aiConstraint &&\n  aiConstraint !== prev.rule_constraint\n) {\n  finalConstraint = aiConstraint;\n}\n\nreturn [{\n  json: {\n    ...prev,\n    constraint_rule: prev.rule_constraint,\n    constraint_ai: aiConstraint,\n    ai_confidence: aiConfidence,\n    final_constraint: finalConstraint,\n    status: 'classified',\n    last_processed: new Date().toISOString()\n  }\n}];"
+        "jsCode": "// Exact Zapier Step 7: Final Constraint Resolver\nconst prev = $('5. Deterministic Rule Engine').first().json;\nconst j = $input.first().json;\nconst raw = String(j.message?.content || j.output?.[0]?.content?.[0]?.text || j.content || j.text || '');\n\nconst cMatch = raw.match(/Constraint:\\s*(.+)/i);\nconst confMatch = raw.match(/Confidence:\\s*(High|Medium|Low)/i);\n\nconst aiConstraint = cMatch ? cMatch[1].trim() : '';\nconst aiConfidence = confMatch ? confMatch[1].trim() : 'Low';\n\n// Default to deterministic rule\nlet finalConstraint = prev.rule_constraint;\n\n// Allow AI override ONLY if confidence is High\nif (\n  aiConfidence === \"High\" &&\n  aiConstraint &&\n  aiConstraint !== prev.rule_constraint\n) {\n  finalConstraint = aiConstraint;\n}\n\nreturn [{\n  json: {\n    ...prev,\n    constraint_rule: prev.rule_constraint,\n    constraint_ai: aiConstraint,\n    ai_confidence: aiConfidence,\n    final_constraint: finalConstraint,\n    status: 'classified',\n    last_processed: new Date().toISOString()\n  }\n}];"
       },
       "id": "node-resolver",
       "name": "7. Final Constraint Resolver",
@@ -151,7 +151,7 @@
         "messages": {
           "values": [
             {
-              "content": "You are generating a short, precise system-generated follow-up email.\n\nContext:\n- A user submitted an intake form.\n- The system classified their primary constraint as: {{ $('7. Final Constraint Resolver').first().json.final_constraint }}.\n\nTone rules:\n- Analytical, calm, and neutral.\n- Report-like, not conversational.\n- No empathy language.\n- No selling or promotional language.\n- No promises or guarantees.\n- No mention of AI, automation, or internal systems.\n\nStructural rules:\n- Maximum 5 sentences.\n- No greetings.\n- No sign-offs.\n- Clear causal language.\n- End with one neutral next-step sentence.\n\nForbidden language:\n- \"Thank you for\"\n- \"Please let us know\"\n- \"We understand\"\n- \"I can help\"\n- \"Happy to\"\n- Any exclamation marks\n- Any questions\n\nReference style example (do NOT copy verbatim, use only as structural guidance):\n\n\"The intake indicates that capital availability is the primary constraint.\nIn this situation, committing resources too early increases risk without improving outcomes.\nThe priority is preserving optionality while validating what works with minimal exposure.\nApproaches that rely on structure and sequencing before capital tend to be more resilient.\nThe next step is to outline an execution path that avoids upfront investment.\"\n\nConstraint-specific guidance:\n\nIf constraint is \"Time Constraint\":\n- Emphasize removing manual effort.\n- Emphasize reducing decision overhead.\n- Focus on continuity without constant involvement.\n\nIf constraint is \"Capital Constraint\":\n- Emphasize minimizing financial risk.\n- Emphasize avoiding upfront investment.\n- Focus on validation before commitment.\n\nIf constraint is \"Focus Fragmentation\":\n- Emphasize narrowing scope.\n- Emphasize sequencing actions.\n- Focus on eliminating parallel execution.\n\nOutput:\nEmail body only.\nDo not include system messages, metadata, logs, explanations,\ngreetings, or signatures."
+              "content": "=You are generating a short, precise system-generated follow-up email.\n\nContext:\n- A user submitted an intake form.\n- The system classified their primary constraint as: {{ $('7. Final Constraint Resolver').first().json.final_constraint }}.\n\nTone rules:\n- Analytical, calm, and neutral.\n- Report-like, not conversational.\n- No empathy language.\n- No selling or promotional language.\n- No promises or guarantees.\n- No mention of AI, automation, or internal systems.\n\nStructural rules:\n- Maximum 5 sentences.\n- No greetings.\n- No sign-offs.\n- Clear causal language.\n- End with one neutral next-step sentence.\n\nForbidden language:\n- \"Thank you for\"\n- \"Please let us know\"\n- \"We understand\"\n- \"I can help\"\n- \"Happy to\"\n- Any exclamation marks\n- Any questions\n\nReference style example (do NOT copy verbatim, use only as structural guidance):\n\n\"The intake indicates that capital availability is the primary constraint.\nIn this situation, committing resources too early increases risk without improving outcomes.\nThe priority is preserving optionality while validating what works with minimal exposure.\nApproaches that rely on structure and sequencing before capital tend to be more resilient.\nThe next step is to outline an execution path that avoids upfront investment.\"\n\nConstraint-specific guidance:\n\nIf constraint is \"Time Constraint\":\n- Emphasize removing manual effort.\n- Emphasize reducing decision overhead.\n- Focus on continuity without constant involvement.\n\nIf constraint is \"Capital Constraint\":\n- Emphasize minimizing financial risk.\n- Emphasize avoiding upfront investment.\n- Focus on validation before commitment.\n\nIf constraint is \"Focus Fragmentation\":\n- Emphasize narrowing scope.\n- Emphasize sequencing actions.\n- Focus on eliminating parallel execution.\n\nOutput:\nEmail body only.\nDo not include system messages, metadata, logs, explanations,\ngreetings, or signatures."
             }
           ]
         },
@@ -176,7 +176,7 @@
           "conditions": [
             {
               "id": "cond-output-exists",
-              "leftValue": "={{ String($json.message?.content || $json.text || '').trim() }}",
+              "leftValue": "={{ String($json.message?.content || $json.output?.[0]?.content?.[0]?.text || $json.content || $json.text || '').trim() }}",
               "rightValue": "",
               "operator": {
                 "type": "string",
@@ -199,7 +199,7 @@
         "sendTo": "={{ $('7. Final Constraint Resolver').first().json.email }}",
         "subject": "System Intake Update",
         "emailType": "text",
-        "message": "={{ String($json.message?.content || $json.text || '').trim() }}"
+        "message": "={{ String($json.message?.content || $json.output?.[0]?.content?.[0]?.text || $json.content || $json.text || '').trim() }}"
       },
       "id": "node-gmail",
       "name": "11. Gmail Send",
