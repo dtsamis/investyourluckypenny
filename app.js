@@ -7,7 +7,7 @@
  * set N8N_WEBHOOK_URL to connect live intake submissions directly to n8n.
  */
 
-const N8N_WEBHOOK_URL = '';
+const N8N_WEBHOOK_URL = 'https://automateyourflow-intake.app.n8n.cloud/webhook/ayf-intake';
 
 const PRESETS = {
   conflict: {
