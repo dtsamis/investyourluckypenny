@@ -1,0 +1,158 @@
+{
+  "name": "AutomateYourFlow — Constraint-Aware Intake v1",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ayf-intake",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "node-webhook",
+      "name": "Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || $input.first().json;\nreturn [{\n  json: {\n    email: String(body.email || '').trim(),\n    constraint_user: String(body.userConstraint || body.constraint_user || 'Time Constraint').trim(),\n    notes_raw: String(body.rawNotes || body.notes_raw || '').trim(),\n    created_at: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-normalize",
+      "name": "Normalize Input",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Deterministic Rule Engine — replace keywords/logic with exact Zapier production JS if needed\nconst item = $input.first().json;\nconst text = item.notes_raw.toLowerCase();\n\nconst keywords = {\n  'Capital Constraint': ['budget', 'capital', 'cost', 'afford', 'cash', 'runway', 'money', 'upfront', 'spend', 'investment', 'free'],\n  'Time Constraint': ['hours', 'manual', 'time', 'repetitive', 'copying', 'behind', 'slow', 'continuity', 'overload'],\n  'Focus Fragmentation': ['projects', 'priorities', 'competing', 'switching', 'focus', 'parallel', 'scattered', 'sequence']\n};\n\nlet topConstraint = 'Undetermined (Rule)';\nlet topScore = 0;\nlet matched = [];\n\nfor (const [constraint, words] of Object.entries(keywords)) {\n  const hits = words.filter((w) => text.includes(w));\n  if (hits.length > topScore) {\n    topScore = hits.length;\n    topConstraint = constraint;\n    matched = hits;\n  }\n}\n\nreturn [{\n  json: {\n    ...item,\n    constraint_rule: topConstraint,\n    rule_matched: matched\n  }\n}];"
+      },
+      "id": "node-rules",
+      "name": "Deterministic Rule Engine",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Analyze the user's written situation below and classify the primary operational constraint into exactly one of: \"Time Constraint\", \"Capital Constraint\", or \"Focus Fragmentation\".\n\nReturn ONLY valid JSON: {\"constraint_ai\": \"...\", \"ai_confidence\": 0.00}\n\nNotes (Raw):\n{{ $json.notes_raw }}"
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-ai-analysis",
+      "name": "AI Analysis",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Final Constraint Resolver — preserves conditional AI override\nconst prev = $('Deterministic Rule Engine').first().json;\nconst aiRaw = $input.first().json.message?.content || $input.first().json.text || '{}';\nlet parsed = { constraint_ai: prev.constraint_rule, ai_confidence: 0.7 };\ntry {\n  parsed = JSON.parse(aiRaw.replace(/```json|```/g, '').trim());\n} catch {}\n\nconst constraintAi = parsed.constraint_ai || prev.constraint_rule;\nconst aiConfidence = Number(parsed.ai_confidence ?? 0.75);\n\nlet finalConstraint = prev.constraint_rule;\nif (prev.constraint_rule !== 'Undetermined (Rule)' && prev.constraint_rule === constraintAi) {\n  finalConstraint = prev.constraint_rule;\n} else if (aiConfidence >= 0.8) {\n  finalConstraint = constraintAi;\n} else if (prev.constraint_rule === 'Undetermined (Rule)') {\n  finalConstraint = prev.constraint_user;\n}\n\nreturn [{\n  json: {\n    ...prev,\n    constraint_ai: constraintAi,\n    ai_confidence: aiConfidence,\n    final_constraint: finalConstraint,\n    status: 'classified',\n    last_processed: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "node-resolver",
+      "name": "Final Constraint Resolver",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1100, 300]
+    },
+    {
+      "parameters": {
+        "tableId": "intake_records",
+        "fieldsUi": {
+          "fieldValues": [
+            { "fieldId": "email", "fieldValue": "={{ $json.email }}" },
+            { "fieldId": "notes_raw", "fieldValue": "={{ $json.notes_raw }}" },
+            { "fieldId": "constraint_user", "fieldValue": "={{ $json.constraint_user }}" },
+            { "fieldId": "constraint_rule", "fieldValue": "={{ $json.constraint_rule }}" },
+            { "fieldId": "constraint_ai", "fieldValue": "={{ $json.constraint_ai }}" },
+            { "fieldId": "ai_confidence", "fieldValue": "={{ $json.ai_confidence }}" },
+            { "fieldId": "final_constraint", "fieldValue": "={{ $json.final_constraint }}" },
+            { "fieldId": "status", "fieldValue": "={{ $json.status }}" },
+            { "fieldId": "last_processed", "fieldValue": "={{ $json.last_processed }}" }
+          ]
+        }
+      },
+      "id": "node-supabase",
+      "name": "Supabase Store Record",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [1320, 300]
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "You are generating a short, precise system-generated follow-up email.\n\nContext:\n- A user submitted an intake form.\n- The system classified their primary constraint as: {{ $('Final Constraint Resolver').first().json.final_constraint }}.\n\nTone rules:\n- Analytical, calm, and neutral.\n- Report-like, not conversational.\n- No empathy language.\n- No selling or promotional language.\n- No promises or guarantees.\n- No mention of AI, automation, or internal systems.\n\nStructural rules:\n- Maximum 5 sentences.\n- No greetings.\n- No sign-offs.\n- Clear causal language.\n- End with one neutral next-step sentence.\n\nForbidden language:\n- \"Thank you for\"\n- \"Please let us know\"\n- \"We understand\"\n- \"I can help\"\n- \"Happy to\"\n- Any exclamation marks\n- Any questions\n\nReference style example (do NOT copy verbatim, use only as structural guidance):\n\n\"The intake indicates that capital availability is the primary constraint.\nIn this situation, committing resources too early increases risk without improving outcomes.\nThe priority is preserving optionality while validating what works with minimal exposure.\nApproaches that rely on structure and sequencing before capital tend to be more resilient.\nThe next step is to outline an execution path that avoids upfront investment.\"\n\nConstraint-specific guidance:\n\nIf constraint is \"Time Constraint\":\n- Emphasize removing manual effort.\n- Emphasize reducing decision overhead.\n- Focus on continuity without constant involvement.\n\nIf constraint is \"Capital Constraint\":\n- Emphasize minimizing financial risk.\n- Emphasize avoiding upfront investment.\n- Focus on validation before commitment.\n\nIf constraint is \"Focus Fragmentation\":\n- Emphasize narrowing scope.\n- Emphasize sequencing actions.\n- Focus on eliminating parallel execution.\n\nOutput:\nEmail body only.\nDo not include system messages, metadata, logs, explanations,\ngreetings, or signatures."
+            }
+          ]
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "node-ai-email",
+      "name": "AI Email Generation",
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [1540, 300]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Final Constraint Resolver').first().json.email }}",
+        "subject": "Operational Constraint Diagnostic",
+        "emailType": "text",
+        "message": "={{ $json.message?.content || $json.text }}"
+      },
+      "id": "node-gmail",
+      "name": "Gmail Send",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [1760, 300]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger": {
+      "main": [[{ "node": "Normalize Input", "type": "main", "index": 0 }]]
+    },
+    "Normalize Input": {
+      "main": [[{ "node": "Deterministic Rule Engine", "type": "main", "index": 0 }]]
+    },
+    "Deterministic Rule Engine": {
+      "main": [[{ "node": "AI Analysis", "type": "main", "index": 0 }]]
+    },
+    "AI Analysis": {
+      "main": [[{ "node": "Final Constraint Resolver", "type": "main", "index": 0 }]]
+    },
+    "Final Constraint Resolver": {
+      "main": [[{ "node": "Supabase Store Record", "type": "main", "index": 0 }]]
+    },
+    "Supabase Store Record": {
+      "main": [[{ "node": "AI Email Generation", "type": "main", "index": 0 }]]
+    },
+    "AI Email Generation": {
+      "main": [[{ "node": "Gmail Send", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
